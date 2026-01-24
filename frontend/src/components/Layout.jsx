@@ -9,7 +9,7 @@ function Layout({ user, onLogout }) {
         { path: '/history', label: 'History' }
     ];
 
-    if (user.role === 'manager') {
+    if (user?.role === 'manager') {
         navItems.push({ path: '/reports', label: 'Reports' });
     }
 
@@ -26,8 +26,8 @@ function Layout({ user, onLogout }) {
                                     key={item.path}
                                     to={item.path}
                                     className={`px-3 py-2 rounded-md text-sm font-medium ${location.pathname === item.path
-                                            ? 'bg-blue-100 text-blue-700'
-                                            : 'text-gray-600 hover:bg-gray-100'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : 'text-gray-600 hover:bg-gray-100'
                                         }`}
                                 >
                                     {item.label}
@@ -37,7 +37,7 @@ function Layout({ user, onLogout }) {
                     </div>
                     <div className="flex items-center space-x-4">
                         <span className="text-sm text-gray-600">
-                            {user.name} ({user.role})
+                            {user?.name} ({user?.role})
                         </span>
                         <button
                             onClick={onLogout}

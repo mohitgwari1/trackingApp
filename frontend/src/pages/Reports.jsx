@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import api from '../utils/api';
+import apiService from '../services/api';
 
 function Reports({ user }) {
+    if (!user) return null;
+
     const [reportData, setReportData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -11,7 +13,7 @@ function Reports({ user }) {
         setLoading(true);
         setError('');
         try {
-            const response = await api.get(`/reports/daily-summary?date=${date}`);
+            const response = await apiService.getDailySummary(date);
             if (response.data.success) {
                 setReportData(response.data.data);
             }
@@ -128,8 +130,8 @@ function Reports({ user }) {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${emp.total_checkins > 0
-                                                        ? 'bg-green-100 text-green-800'
-                                                        : 'bg-gray-100 text-gray-600'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-gray-100 text-gray-600'
                                                     }`}>
                                                     {emp.total_checkins > 0 ? 'Active' : 'Missing'}
                                                 </span>

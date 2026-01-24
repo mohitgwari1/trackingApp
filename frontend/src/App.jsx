@@ -61,10 +61,15 @@ function App() {
                     <Route path="dashboard" element={<Dashboard user={user} />} />
                     <Route path="checkin" element={<CheckIn user={user} />} />
                     <Route path="history" element={<History user={user} />} />
-                    {user.role === 'manager' && (
-                        <Route path="reports" element={<Reports user={user} />} />
-                    )}
+                    <Route
+                        path="reports"
+                        element={
+                            user?.role === 'manager' ? <Reports user={user} /> : <Navigate to="/dashboard" />
+                        }
+                    />
+                    <Route path="*" element={<Navigate to="/dashboard" />} />
                 </Route>
+                <Route path="*" element={<Navigate to="/login" />} />
             </Routes>
         </BrowserRouter>
     );
