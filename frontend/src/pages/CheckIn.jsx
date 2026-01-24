@@ -11,11 +11,42 @@ function CheckIn({ user }) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [distance, setDistance] = useState(null);
+
+    // Calculate distance between two coordinates in km
+    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+        const R = 6371; // Earth's radius in km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    };
 
     useEffect(() => {
         fetchData();
         getCurrentLocation();
     }, []);
+
+    useEffect(() => {
+        if (selectedClient && location) {
+            const client = clients.find(c => c.id === parseInt(selectedClient));
+            if (client) {
+                const d = calculateDistance(
+                    location.latitude,
+                    location.longitude,
+                    client.latitude,
+                    client.longitude
+                );
+                setDistance(d);
+            }
+        } else {
+            setDistance(null);
+        }
+    }, [selectedClient, location, clients]);
 
     const fetchData = async () => {
         try {
@@ -90,7 +121,7 @@ function CheckIn({ user }) {
 
         try {
             const response = await api.put('/checkin/checkout');
-            
+
             if (response.data.success) {
                 setSuccess('Checked out successfully!');
                 setActiveCheckin(null);
@@ -164,7 +195,7 @@ function CheckIn({ user }) {
             {!activeCheckin && (
                 <div className="bg-white rounded-lg shadow p-6">
                     <h3 className="font-semibold mb-4">New Check-in</h3>
-                    
+
                     <form onSubmit={handleCheckIn}>
                         <div className="mb-4">
                             <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -197,6 +228,21 @@ function CheckIn({ user }) {
                                 placeholder="Add any notes about this visit..."
                             />
                         </div>
+
+                        {distance !== null && (
+                            <div className={`mb-4 p-4 rounded-md ${distance > 0.5 ? 'bg-yellow-50 border border-yellow-200' : 'bg-green-50 border border-green-200'
+                                }`}>
+                                <p className={`text-sm font-medium ${distance > 0.5 ? 'text-yellow-800' : 'text-green-800'
+                                    }`}>
+                                    Distance from Client: {distance.toFixed(2)} km
+                                </p>
+                                {distance > 0.5 && (
+                                    <p className="text-xs text-yellow-700 mt-1">
+                                        ⚠️ You are far from the client location
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
                         <button
                             type="submit"

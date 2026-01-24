@@ -4,6 +4,19 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Helper to calculate distance between two coordinates in km
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+};
+
 // Get assigned clients for employee
 router.get('/clients', authenticateToken, async (req, res) => {
     try {
@@ -53,16 +66,35 @@ router.post('/', authenticateToken, async (req, res) => {
             });
         }
 
+        // Get client coordinates
+        const [clients] = await pool.execute(
+            'SELECT latitude, longitude FROM clients WHERE id = ?',
+            [client_id]
+        );
+
+        if (clients.length === 0) {
+            return res.status(404).json({ success: false, message: 'Client not found' });
+        }
+
+        const client = clients[0];
+        const distance = calculateDistance(
+            latitude,
+            longitude,
+            client.latitude,
+            client.longitude
+        );
+
         const [result] = await pool.execute(
-            `INSERT INTO checkins (employee_id, client_id, latitude, longitude, notes, status)
-             VALUES (?, ?, ?, ?, ?, 'checked_in')`,
-            [req.user.id, client_id, latitude, longitude, notes || null]
+            `INSERT INTO checkins (employee_id, client_id, latitude, longitude, distance_from_client, notes, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'checked_in')`,
+            [req.user.id, client_id, latitude, longitude, distance, notes || null]
         );
 
         res.status(201).json({
             success: true,
             data: {
                 id: result.insertId,
+                distance_from_client: distance,
                 message: 'Checked in successfully'
             }
         });
