@@ -1,6 +1,5 @@
 # Unolo Field Force Tracker
 
-A professional field force tracking application designed for real-time monitoring of employee check-ins and client visits.
 
 ## New Features
 

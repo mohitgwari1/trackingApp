@@ -90,11 +90,11 @@ function Login({ onLogin }) {
                             <p className="text-[11px] text-slate-600 break-all">manager@unolo.com</p>
                         </div>
                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Worker</p>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Employee</p>
                             <p className="text-[11px] text-slate-600 break-all">rahul@unolo.com</p>
                         </div>
                     </div>
-                    <p className="text-center text-slate-400 text-[10px] mt-4 font-medium uppercase tracking-widest">Default Password: password123</p>
+                    <p className="text-center text-slate-400 text-[10px] mt-4 font-medium tracking-widest">Default Password:password123</p>
                 </div>
             </div>
         </div>
